@@ -17,6 +17,7 @@ const app = express();
 import authRoutes from "./routers/authRoutes.js";
 import documentRouter from "./routers/documentRouter.js";
 import FlashcardRouter from "./routers/flashcardsRouter.js";
+import aiRoutes from './routers/aiRouter.js';
 
 
 // ES6 __dirname alternative
@@ -56,7 +57,7 @@ app.use("/uploads", express.static(path.join(__dirname, "uploads")));
 app.use("/api/auth", authRoutes);
 app.use("/api/documents", documentRouter);
 app.use("/api/flashcards", FlashcardRouter);
-app.use("/api/flashcard", FlashcardRouter);
+app.use('/api/ai', aiRoutes);
 
 // ====================
 // 404 Error

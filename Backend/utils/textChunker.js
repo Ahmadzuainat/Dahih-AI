@@ -12,14 +12,30 @@ export const chunkText = (text, chunkSize = 500, overlap = 50) => {
 
   // Clean text while preserving paragraph structure
   const cleanedText = text
+  
+    // استبدال جميع نهايات الأسطر الخاصة بنظام Windows (\r\n)
+    // بنهاية سطر عادية (\n).
     .replace(/\r\n/g, '\n')
+
+    // \s تعني أي مسافة بيضاء (Space أو Tab أو New Line).
+    // + تعني تكرار الرمز السابق مرة أو أكثر.
+    // g تعني تطبيق الاستبدال على جميع التطابقات في النص.
+    // النتيجة: استبدال مجموعة المسافات البيضاء المتتالية بمسافة واحدة.
     .replace(/\s+/g, ' ')
+
+    // البحث عن سطر جديد يتبعه Space واستبداله بسطر جديد فقط.
     .replace(/\n /g, '\n')
+
+    // البحث عن Space يتبعه سطر جديد واستبداله بسطر جديد فقط.
     .replace(/ \n/g, '\n')
+
+    // حذف المسافات البيضاء من بداية النص ونهايته.
     .trim();
 
   // Try to split by paragraphs (single or double newlines)
-  const paragraphs = cleanedText.split(/\n+/).filter(p => p.trim().length > 0);
+  const paragraphs = cleanedText
+      // تقسيم النص عند وجود سطر جديد واحد أو أكثر.
+  .split(/\n+/).filter(p => p.trim().length > 0);
 
   const chunks = [];
   let currentChunk = [];
@@ -27,13 +43,23 @@ export const chunkText = (text, chunkSize = 500, overlap = 50) => {
   let chunkIndex = 0;
 
   for (const paragraph of paragraphs) {
-    const paragraphWords = paragraph.trim().split(/\s+/);
+    const paragraphWords = paragraph.trim()
+    // تحول الفقرة إلى Array كلمات
+    .split(/\s+/);
     const paragraphWordCount = paragraphWords.length;
 
     // If single paragraph exceeds chunk size, split it by words
+    // هل عدد كلمات الفقرة أكبر من الحجم المستهدف للـ Chunk؟ 
     if (paragraphWordCount > chunkSize) {
+
       if (currentChunk.length > 0) {
+        // لا نريد أن نخلط الفقرات السابقة مع الفقرة الكبيرة
+        // نحفظ الجزء السابق أولاً.
+
+        // const chunks = []; هذه المصفوفة تخزن جميع الـ 
+        // Chunks النهائية.
         chunks.push({
+          //join('\n\n') : يعني جمعنا الفقرات في نص واحد، وبين كل فقرة والثانية سطران جديدان.
           content: currentChunk.join('\n\n'),
           chunkIndex: chunkIndex++,
           pageNumber: 0
