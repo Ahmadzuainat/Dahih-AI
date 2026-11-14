@@ -18,8 +18,8 @@ import authRoutes from "./routers/authRoutes.js";
 import documentRouter from "./routers/documentRouter.js";
 import FlashcardRouter from "./routers/flashcardsRouter.js";
 import aiRoutes from './routers/aiRouter.js';
-
-
+import quizRoutes from './routers/quizRouter.js';
+import progressRoutes from './routers/progressRoutes.js';
 // ES6 __dirname alternative
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -58,7 +58,8 @@ app.use("/api/auth", authRoutes);
 app.use("/api/documents", documentRouter);
 app.use("/api/flashcards", FlashcardRouter);
 app.use('/api/ai', aiRoutes);
-
+app.use('/api/quizzes', quizRoutes);
+app.use('/api/progress', progressRoutes);
 // ====================
 // 404 Error
 // ====================
