@@ -40,8 +40,10 @@ export default function SummaryTab({ documentId, lang }) {
       {loading && <LoadingSpinner text="الذكاء الاصطناعي يُنشئ الملخص..." />}
 
       {summary && !loading && (
-        <div className="bg-gray-50 rounded-2xl p-6 text-gray-800 text-sm leading-relaxed border border-gray-100 shadow-sm">
-          <FormattedMarkdown content={summary} />
+        <div className="bg-[#1e293b]/70 rounded-2xl p-6 text-gray-100 text-sm leading-relaxed border border-gray-700/50 shadow-md">
+          <div dir={lang === 'en' ? 'ltr' : 'rtl'} className={lang === 'en' ? 'text-left' : 'text-right'}>
+            <FormattedMarkdown content={summary} className="text-gray-200" />
+          </div>
         </div>
       )}
 

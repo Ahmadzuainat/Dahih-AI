@@ -21,7 +21,7 @@ export default function FormattedMarkdown({ content, className = '' }) {
 
   return (
     <div
-      className={`prose prose-sm max-w-none text-gray-800 leading-relaxed font-sans ${className}`}
+      className={`prose prose-invert prose-sm max-w-none text-inherit leading-relaxed font-sans ${className}`}
       dangerouslySetInnerHTML={{ __html: cleanHtml }}
     />
   );

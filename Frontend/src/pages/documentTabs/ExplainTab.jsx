@@ -47,11 +47,13 @@ export default function ExplainTab({ documentId, lang }) {
       {loading && <LoadingSpinner text="الذكاء الاصطناعي يشرح المفهوم..." />}
 
       {explanation && !loading && (
-        <div className="bg-blue-50/70 rounded-2xl p-6 text-gray-800 text-sm leading-relaxed border border-blue-100 shadow-sm">
-          <p className="font-bold text-blue-800 text-base mb-4 flex items-center gap-2">
+        <div className="bg-[#1e293b]/70 rounded-2xl p-6 text-gray-100 text-sm leading-relaxed border border-blue-500/20 shadow-md">
+          <p className="font-bold text-blue-400 text-base mb-4 flex items-center gap-2">
             <span>📌</span> شرح: {concept}
           </p>
-          <FormattedMarkdown content={explanation} />
+          <div dir={lang === 'en' ? 'ltr' : 'rtl'} className={lang === 'en' ? 'text-left' : 'text-right'}>
+            <FormattedMarkdown content={explanation} className="text-gray-200" />
+          </div>
         </div>
       )}
     </div>
