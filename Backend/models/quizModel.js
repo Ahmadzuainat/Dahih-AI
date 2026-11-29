@@ -17,13 +17,16 @@ const quizSchema = new mongoose.Schema({
     trim: true
   },
   questions: [{
+  // the question hem selfie
     question: {
       type: String,
       required: true
     },
+    //  multiple choice options for the question
     options: {
       type: [String],
       required: true,
+      // To ensure that there are exactly 4 options for each question
       validate: [array => array.length === 4, 'Must have exactly 4 options']
     },
     correctAnswer: {
@@ -40,11 +43,13 @@ const quizSchema = new mongoose.Schema({
       default: 'medium'
     }
   }],
+  // user's answers to the quiz questions
   userAnswers: [{
     questionIndex: {
       type: Number,
       required: true
     },
+    // what the user chooses as an answer to the question
     selectedAnswer: {
       type: String,
       required: true
@@ -66,6 +71,7 @@ const quizSchema = new mongoose.Schema({
     type: Number,
     required: true
   },
+  // when the user comopletes the quiz
   completedAt: {
     type: Date,
     default: null

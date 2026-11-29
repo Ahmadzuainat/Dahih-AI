@@ -1,4 +1,5 @@
 import mongoose from 'mongoose';
+// for password hashing
 import bcrypt from 'bcryptjs';
 
 const userSchema = new mongoose.Schema({
@@ -32,16 +33,19 @@ const userSchema = new mongoose.Schema({
 
 // Hash password before saving
 userSchema.pre('save', async function() {
+  // only hash the password if it has been modified (or is new)
   if (!this.isModified('password')) {
     return;
   }
-
+// make random salt for hashing the password cost factor 1o 
   const salt = await bcrypt.genSalt(10);
+  
   this.password = await bcrypt.hash(this.password, salt);
 });
 
-// Compare password method
+// Compare password method when user tries to login
 userSchema.methods.matchPassword = async function(enteredPassword) {
+  //! we dont make Decode for hashed password because we use hashing algorithm which is one way function
   return await bcrypt.compare(enteredPassword, this.password);
 };
 

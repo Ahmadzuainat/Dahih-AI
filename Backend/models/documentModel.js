@@ -2,6 +2,7 @@ import mongoose from 'mongoose';
 
 const documentSchema = new mongoose.Schema({
   userId: {
+    // to make a reference to the user who uploaded the document
     type: mongoose.Schema.Types.ObjectId,
     ref: 'User',
     required: true

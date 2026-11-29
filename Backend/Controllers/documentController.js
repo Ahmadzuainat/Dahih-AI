@@ -9,6 +9,7 @@ const PORT = process.env.PORT || 5000;
 
 export const uploadDocument = async (req, res, next) => {
   try {
+    // we get the file from the request 
     if (!req.file) {
       return res.status(400).json({ success: false, error: "No file uploaded", statuscode: 400 });
     } else if (req.file.mimetype !== "application/pdf") {
@@ -26,10 +27,10 @@ export const uploadDocument = async (req, res, next) => {
 
     // create document record in the database
     const document = await Document.create({
-      userId: req.user._id,
+      userId: req.user._id, // we now it from the protect middleware
       title: title,
-      fileName: req.file.originalname,
-      filePath: req.file.path,
+      fileName: req.file.originalname, // the original name of the file
+      filePath: req.file.path, 
       fileSize: req.file.size,
       status: "processing",
     });
@@ -45,7 +46,7 @@ export const uploadDocument = async (req, res, next) => {
       // Delete the uploaded file if an error occurs
       await fs.unlink(req.file.path);
     }
-    next(error); // Pass the error to the global error handler
+    next(error); 
   }
 };
 
@@ -103,7 +104,7 @@ export const getDocumentById = async (req, res, next) => {
     await document.save();
 
     // Combine document data with counts
-    const documentData = document.toObject();
+    const documentData = document.toObject(); 
     documentData.flashcardCount = flashcardCount;
     documentData.quizCount = quizCount;
 
@@ -116,7 +117,6 @@ export const getDocumentById = async (req, res, next) => {
   }
 };
 
-// @access Private
 export const deleteDocument = async (req, res, next) => {
   try {
     const document = await Document.findOne({

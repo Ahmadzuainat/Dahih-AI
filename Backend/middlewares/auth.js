@@ -23,7 +23,8 @@ const protect = async (req, res, next) => {
         process.env.JWT_SECRET
       );
 
-      // 4. Get user from database
+      // 4. Get user from database but exclude password
+      // pass the user on req to the next middleware or controller to can access the user data
       req.user = await User.findById(decoded.id).select("-password");
 
       // 5. Check if user exists
@@ -53,8 +54,8 @@ const protect = async (req, res, next) => {
     }
 
   } else {
-
-    // No token
+    // if no token 
+    // No req.headers.authorization &&req.headers.authorization.startsWith("Bearer")
     return res.status(401).json({
       success: false,
       error: "Not authorized, no token",

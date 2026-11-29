@@ -2,18 +2,13 @@ import Document from '../models/documentModel.js';
 import Flashcard from '../models/flashcardsModel.js';
 import Quiz from '../models/quizModel.js';
 import ChatHistory from '../models/chatHistoryModel.js';
-import * as geminiService from '../utils/geminiService.js';
+import * as geminiService from '../utils/geminiService.js'; // Import the Gemini service functions like generateFlashcards, generateQuiz, generateSummary, chatWithContext, explainConcept
 import { findRelevantChunks } from '../utils/textChunker.js';
 
-// @desc    Generate flashcards from document
-// @route   POST /api/ai/generate-flashcards
-// @access  Private
-// @desc    Generate flashcards from document
-// @route   POST /api/ai/generate-flashcards
-// @access  Private
+
 export const generateFlashcards = async (req, res, next) => {
   try {
-    const { documentId, count = 10 } = req.body;
+    const { documentId, count = 10, lang = 'ar' } = req.body;
 
     if (!documentId) {
       return res.status(400).json({
@@ -22,7 +17,7 @@ export const generateFlashcards = async (req, res, next) => {
         statusCode: 400
       });
     }
-
+      // ابحث عن وثيقة واحدة تحقق الشروط اللي داخل
     const document = await Document.findOne({
       _id: documentId,
       userId: req.user._id,
@@ -40,7 +35,8 @@ export const generateFlashcards = async (req, res, next) => {
     // Generate flashcards using Gemini
     const cards = await geminiService.generateFlashcards(
       document.extractedText,
-      parseInt(count)
+      parseInt(count),
+      lang
     );
 
     // Save to database
@@ -67,15 +63,10 @@ export const generateFlashcards = async (req, res, next) => {
   }
 };
 
-// @desc    Generate quiz from document
-// @route   POST /api/ai/generate-quiz
-// @access  Private
-// @desc    Generate quiz from document
-// @route   POST /api/ai/generate-quiz
-// @access  Private
+
 export const generateQuiz = async (req, res, next) => {
   try {
-    const { documentId, numQuestions = 5, title } = req.body;
+    const { documentId, numQuestions = 5, title, lang = 'ar' } = req.body;
 
     if (!documentId) {
       return res.status(400).json({
@@ -84,7 +75,7 @@ export const generateQuiz = async (req, res, next) => {
         statusCode: 400
       });
     }
-
+   
     const document = await Document.findOne({
       _id: documentId,
       userId: req.user._id,
@@ -102,7 +93,8 @@ export const generateQuiz = async (req, res, next) => {
     // Generate quiz using Gemini
     const questions = await geminiService.generateQuiz(
       document.extractedText,
-      parseInt(numQuestions)
+      parseInt(numQuestions),
+      lang
     );
 
     // Save to database
@@ -126,12 +118,10 @@ export const generateQuiz = async (req, res, next) => {
   }
 };
 
-// @desc    Generate document summary
-// @route   POST /api/ai/generate-summary
-// @access  Private
+
 export const generateSummary = async (req, res, next) => {
   try {
-    const { documentId } = req.body;
+    const { documentId, lang = 'ar' } = req.body;
 
     if (!documentId) {
       return res.status(400).json({
@@ -156,7 +146,7 @@ export const generateSummary = async (req, res, next) => {
     }
 
     // Generate summary using Gemini
-    const summary = await geminiService.generateSummary(document.extractedText);
+    const summary = await geminiService.generateSummary(document.extractedText, lang);
 
     res.status(200).json({
       success: true,
@@ -171,15 +161,11 @@ export const generateSummary = async (req, res, next) => {
     next(error);
   }
 };
-// @desc    Chat with document
-// @route   POST /api/ai/chat
-// @access  Private
-// @desc    Chat with document
-// @route   POST /api/ai/chat
-// @access  Private
+
 export const chat = async (req, res, next) => {
   try {
-    const { documentId, question } = req.body;
+    // question = the question of user like what is the main idea of this document
+    const { documentId, question, lang = 'ar' } = req.body;
 
     if (!documentId || !question) {
       return res.status(400).json({
@@ -203,8 +189,12 @@ export const chat = async (req, res, next) => {
       });
     }
 
-    // Find relevant chunks
-    const relevantChunks = findRelevantChunks(document.chunks, question, 3);
+    // Find relevant chunks (fallback to first chunks if no keyword match found, e.g. cross-language query)
+    //findRelevantChunks = نحدد أي أجزاء من الـPDF إلها علاقة بالسؤال.
+    let relevantChunks = findRelevantChunks(document.chunks, question, 4);
+    if (!relevantChunks || relevantChunks.length === 0) {
+      relevantChunks = (document.chunks || []).slice(0, 4);
+    }
     const chunkIndices = relevantChunks.map(c => c.chunkIndex);
 
     // Get or create chat history
@@ -222,7 +212,7 @@ export const chat = async (req, res, next) => {
     }
 
     // Generate response using Gemini
-    const answer = await geminiService.chatWithContext(question, relevantChunks);
+    const answer = await geminiService.chatWithContext(question, relevantChunks, lang);
 
     // Save conversation
     chatHistory.messages.push(
@@ -257,12 +247,10 @@ export const chat = async (req, res, next) => {
   }
 };
 
-// @desc    Explain concept from document
-// @route   POST /api/ai/explain-concept
-// @access  Private
+
 export const explainConcept = async (req, res, next) => {
   try {
-    const { documentId, concept } = req.body;
+    const { documentId, concept, lang = 'ar' } = req.body;
 
     if (!documentId || !concept) {
       return res.status(400).json({
@@ -286,12 +274,15 @@ export const explainConcept = async (req, res, next) => {
       });
     }
 
-    // Find relevant chunks for the concept
-    const relevantChunks = findRelevantChunks(document.chunks, concept, 3);
+    // Find relevant chunks for the concept (fallback to first chunks if no keyword match)
+    let relevantChunks = findRelevantChunks(document.chunks, concept, 4);
+    if (!relevantChunks || relevantChunks.length === 0) {
+      relevantChunks = (document.chunks || []).slice(0, 4);
+    }
     const context = relevantChunks.map(c => c.content).join('\n\n');
 
     // Generate explanation using Gemini
-    const explanation = await geminiService.explainConcept(concept, context);
+    const explanation = await geminiService.explainConcept(concept, context, lang);
 
     res.status(200).json({
       success: true,
@@ -307,9 +298,7 @@ export const explainConcept = async (req, res, next) => {
   }
 };
 
-// @desc    Get chat history for a document
-// @route   GET /api/ai/chat-history/:documentId
-// @access  Private
+
 export const getChatHistory = async (req, res, next) => {
   try {
     const { documentId } = req.params;

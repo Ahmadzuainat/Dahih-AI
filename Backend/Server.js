@@ -1,7 +1,9 @@
+// تحميل Environment Variables
 import dotenv from "dotenv";
 dotenv.config();
 
 import express from "express";
+// Cross-Origin Resource Sharing
 import cors from "cors";
 import path from "path";
 import { fileURLToPath } from "url";
@@ -29,17 +31,21 @@ const __dirname = path.dirname(__filename);
 // General Middlewares
 // ====================
 
+// middleware to make backend accept JSON data in request body
 app.use(express.json());
 
 app.use(
   cors({
     origin: "*",
+    // allow evry method and header for CORS requests from frontend to backend
     methods: ["GET", "POST", "PUT", "DELETE"],
+    //  allow headers for CORS requests from frontend to backend
     allowedHeaders: ["Content-Type", "Authorization"],
     credentials: true,
   })
 );
 
+// middleware to make backend accept URL-encoded data like application/x-www-form-urlencoded=username=Ahmad&email=test%40gmail.com in request body
 app.use(express.urlencoded({ extended: true }));
 
 
@@ -64,6 +70,7 @@ app.use('/api/progress', progressRoutes);
 // 404 Error
 // ====================
 
+// 404 Middleware if no route is matched
 app.use((req, res, next) => {
   res.status(404).json({
     successful: false,

@@ -1,4 +1,5 @@
 import express from "express";
+// Validation
 import {body} from "express-validator";
 import {
   register,

@@ -17,6 +17,7 @@ const chatHistorySchema = new mongoose.Schema({
       enum: ['user', 'assistant'],
       required: true
     },
+    // the content of the message, either from the user or the assistant
     content: {
       type: String,
       required: true

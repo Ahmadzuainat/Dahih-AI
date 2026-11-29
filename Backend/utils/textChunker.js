@@ -12,7 +12,6 @@ export const chunkText = (text, chunkSize = 500, overlap = 50) => {
 
   // Clean text while preserving paragraph structure
   const cleanedText = text
-  
     // استبدال جميع نهايات الأسطر الخاصة بنظام Windows (\r\n)
     // بنهاية سطر عادية (\n).
     .replace(/\r\n/g, '\n')
@@ -34,7 +33,7 @@ export const chunkText = (text, chunkSize = 500, overlap = 50) => {
 
   // Try to split by paragraphs (single or double newlines)
   const paragraphs = cleanedText
-      // تقسيم النص عند وجود سطر جديد واحد أو أكثر.
+      // تقسيم النص عند وجود سطر جديد الي فقرات كل فقرة عنصر بالاري
   .split(/\n+/).filter(p => p.trim().length > 0);
 
   const chunks = [];
@@ -44,13 +43,14 @@ export const chunkText = (text, chunkSize = 500, overlap = 50) => {
 
   for (const paragraph of paragraphs) {
     const paragraphWords = paragraph.trim()
-    // تحول الفقرة إلى Array كلمات
+    // تحول الفقرة إلى 
+    //  Array كلمات
     .split(/\s+/);
     const paragraphWordCount = paragraphWords.length;
 
     // If single paragraph exceeds chunk size, split it by words
     // هل عدد كلمات الفقرة أكبر من الحجم المستهدف للـ Chunk؟ 
-    if (paragraphWordCount > chunkSize) {
+    if (paragraphWordCount > chunkSize) { // chunkSize = 500 
 
       if (currentChunk.length > 0) {
         // لا نريد أن نخلط الفقرات السابقة مع الفقرة الكبيرة
@@ -83,6 +83,7 @@ export const chunkText = (text, chunkSize = 500, overlap = 50) => {
     }
 
     // If adding this paragraph exceeds chunk size, save current chunk
+    //
     if (currentWordCount + paragraphWordCount > chunkSize && currentChunk.length > 0) {
       chunks.push({
         content: currentChunk.join('\n\n'),

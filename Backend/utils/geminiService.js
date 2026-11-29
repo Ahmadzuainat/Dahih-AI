@@ -3,21 +3,37 @@ import { GoogleGenAI } from "@google/genai";
 
 dotenv.config();
 
+// creat gemini client
 const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
 
 if (!process.env.GEMINI_API_KEY) {
   console.error('FATAL ERROR: GEMINI_API_KEY is not set in the environment variables.');
   process.exit(1);
 }
+// نحدد كيف نرد على المستخدم حسب اللغة اللي اختارها
+const getLanguageInstruction = (lang) => {
+  if (lang === 'en') {
+    return `CRITICAL LANGUAGE REQUIREMENT: The user has explicitly selected ENGLISH. You MUST answer 100% in pure academic English. Do not write any Arabic words whatsoever.`;
+  }
+  return `CRITICAL LANGUAGE REQUIREMENT: The user has explicitly selected ARABIC. Provide the response in natural, fluent, and clear Arabic.
+INTELLIGENT TERMINOLOGY RULE (UNIVERSAL ACROSS ALL SUBJECTS):
+Act as an expert academic tutor. You must intelligently recognize technical terms, specialized terminology, proper names, academic concepts, scientific jargon, formulas, and acronyms within the context of the study material (regardless of the field or subject). 
+Keep any term that is standardly studied or known in English in its original English form without forcing literal, distorted, or uncommon Arabic translations. Integrate these terms smoothly into Arabic grammar so the explanation remains authentic, professional, and academically sound.`;
+};
 
 /**
  * Generate flashcards from text
  * @param {string} text - Document text
  * @param {number} count - Number of flashcards to generate
+ * @param {string} lang - Preferred language ('ar' or 'en')
  * @returns {Promise<Array<{question: string, answer: string, difficulty: string}>>}
  */
-export const generateFlashcards = async (text, count = 10) => {
+
+
+export const generateFlashcards = async (text, count = 10, lang = 'ar') => {
+  const langRule = getLanguageInstruction(lang);
   const prompt = `Generate exactly ${count} educational flashcards from the following text.
+${langRule}
 Format each flashcard as:
 Q: [Clear, specific question]
 A: [Concise, accurate answer]
@@ -73,10 +89,13 @@ ${text.substring(0, 15000)}`;
  * Generate quiz questions
  * @param {string} text - Document text
  * @param {number} numQuestions - Number of questions
+ * @param {string} lang - Preferred language ('ar' or 'en')
  * @returns {Promise<Array<{question: string, options: Array, correctAnswer: string, explanation: string, difficulty: string}>>}
  */
-export const generateQuiz = async (text, numQuestions = 5) => {
+export const generateQuiz = async (text, numQuestions = 5, lang = 'ar') => {
+  const langRule = getLanguageInstruction(lang);
   const prompt = `Generate exactly ${numQuestions} multiple choice questions from the following text.
+${langRule}
 Format each question as:
 Q: [Question]
 01: [Option 1]
@@ -140,10 +159,13 @@ ${text.substring(0, 15000)}`;
 /**
  * Generate document summary
  * @param {string} text - Document text
+ * @param {string} lang - Preferred language ('ar' or 'en')
  * @returns {Promise<string>}
  */
-export const generateSummary = async (text) => {
+export const generateSummary = async (text, lang = 'ar') => {
+  const langRule = getLanguageInstruction(lang);
   const prompt = `Provide a concise summary of the following text, highlighting the key concepts, main ideas, and important points.
+${langRule}
 Keep the summary clear and structured.
 
 Text:
@@ -167,12 +189,15 @@ ${text.substring(0, 20000)}`;
  * Chat with document context
  * @param {string} question - User question
  * @param {Array<Object>} chunks - Relevant document chunks
+ * @param {string} lang - Preferred language ('ar' or 'en')
  * @returns {Promise<string>}
  */
-export const chatWithContext = async (question, chunks) => {
+export const chatWithContext = async (question, chunks, lang = 'ar') => {
   const context = chunks.map((c, i) => `[Chunk ${i + 1}]\n${c.content}`).join('\n\n');
+  const langRule = getLanguageInstruction(lang);
 
   const prompt = `Based on the following context from a document, analyse the context and answer the user's question.
+${langRule}
 If the answer is not in the context, say so.
 
 Context:
@@ -200,10 +225,13 @@ Answer:`;
  * Explain a specific concept
  * @param {string} concept - Concept to explain
  * @param {string} context - Relevant context
+ * @param {string} lang - Preferred language ('ar' or 'en')
  * @returns {Promise<string>}
  */
-export const explainConcept = async (concept, context) => {
+export const explainConcept = async (concept, context, lang = 'ar') => {
+  const langRule = getLanguageInstruction(lang);
   const prompt = `Explain the concept of "${concept}" based on the following context.
+${langRule}
 Provide a clear, educational explanation that's easy to understand.
 Include examples if relevant.
 

@@ -25,6 +25,7 @@ const flashcardSchema = new mongoose.Schema(
           type: Date,
           default: null,
         },
+        // the number of times the user has reviewed this flashcard
         reviewCount: {
           type: Number,
           default: 0,

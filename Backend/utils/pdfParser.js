@@ -1,14 +1,14 @@
-import fs from "fs/promises";
+import fs from "fs/promises"; // File System = to deal with file operations on the server and device 
 import { PDFParse } from "pdf-parse";
 
 // Export a function to parse PDF files
 export const extractTextFromPDF = async (filePath) => {
   try {
-    const dataBuffer = await fs.readFile(filePath);
+    const dataBuffer = await fs.readFile(filePath); //افتح الملف الموجود في هذا المسار واقرأ محتواه
     // pdf-parse expects a Uint8Array
-    const parser = new PDFParse(new Uint8Array(dataBuffer));
-    const result = await parser.getText();
-    const info = await parser.getInfo();
+    const parser = new PDFParse(new Uint8Array(dataBuffer)); // نحول البيانات إلى النوع الذي تتوقعه المكتبة الي هو ال Uint8Array
+    const result = await parser.getText(); // استخرج النص من ملف PDF
+    const info = await parser.getInfo(); // استخرج معلومات عن ملف PDF مثل عدد الصفحات واسم المؤلف
 
     // Return the extracted text from the PDF
     return {

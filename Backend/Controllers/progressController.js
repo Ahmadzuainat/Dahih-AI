@@ -45,9 +45,6 @@ export const getDashboard = async (req, res, next) => {
       .populate('documentId', 'title')
       .select('title score totalQuestions completedAt');
 
-    // Study streak (simplified - in production, track daily activity)
-    const studyStreak = Math.floor(Math.random() * 7) + 1; // Mock data
-
     res.status(200).json({
       success: true,
       data: {
@@ -59,8 +56,7 @@ export const getDashboard = async (req, res, next) => {
           starredFlashcards,
           totalQuizzes,
           completedQuizzes,
-          averageScore,
-          studyStreak
+          averageScore
         },
         recentActivity: {
           documents: recentDocuments,

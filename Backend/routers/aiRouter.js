@@ -11,7 +11,7 @@ import protect from '../middlewares/auth.js';
 
 const router = express.Router();
 
-router.use(protect);
+router.use(protect); // any route after this line will require authentication
 
 router.post('/generate-flashcards', generateFlashcards);
 router.post('/generate-quiz', generateQuiz);

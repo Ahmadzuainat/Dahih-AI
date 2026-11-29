@@ -21,9 +21,7 @@ export const getFlashcards = async (req, res, next) => {
   }
 };
 
-// @desc    Get all flashcard sets for a user
-// @route   GET /api/flashcards
-// @access  Private
+
 export const getAllFlashcardSets = async (req, res, next) => {
   try {
     const flashcardSets = await Flashcard.find({ userId: req.user._id })
@@ -40,9 +38,7 @@ export const getAllFlashcardSets = async (req, res, next) => {
   }
 };
 
-// @desc    Mark flashcard as reviewed
-// @route   POST /api/flashcards/:cardId/review
-// @access  Private
+
 export const reviewFlashcard = async (req, res, next) => {
   try {
     const flashcardSet = await Flashcard.findOne({
@@ -84,9 +80,7 @@ export const reviewFlashcard = async (req, res, next) => {
   }
 };
 
-// @desc    Toggle star/favorite on flashcard
-// @route   PUT /api/flashcards/:cardId/star
-// @access  Private
+
 export const toggleStarFlashcard = async (req, res, next) => {
   try {
     const flashcardSet = await Flashcard.findOne({
@@ -124,12 +118,7 @@ export const toggleStarFlashcard = async (req, res, next) => {
     });
   } catch (error) {
     next(error);
-  }
-};
-
-// @desc    Delete flashcard set
-// @route   DELETE /api/flashcards/:id
-// @access  Private
+  
 export const deleteFlashcardSet = async (req, res, next) => {
   try {
     const flashcardSet = await Flashcard.findOne({
@@ -154,4 +143,4 @@ export const deleteFlashcardSet = async (req, res, next) => {
   } catch (error) {
     next(error);
   }
-};
+}
