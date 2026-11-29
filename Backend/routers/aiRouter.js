@@ -6,7 +6,7 @@ import {
   chat,
   explainConcept,
   getChatHistory
-} from '../controllers/aiController.js';
+} from '../Controllers/aiController.js';
 import protect from '../middlewares/auth.js';
 
 const router = express.Router();
